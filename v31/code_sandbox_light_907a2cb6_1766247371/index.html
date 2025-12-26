@@ -23,19 +23,54 @@
             <div class="login-header">
                 <i class="fas fa-brain login-brain-icon"></i>
                 <h1>Vidéographie</h1>
-                <p style="color: var(--text-secondary); margin-top: var(--space-sm);">Qui es-tu ?</p>
+                <p id="auth-subtitle" style="color: var(--text-secondary); margin-top: var(--space-sm);">Connecte-toi ou inscris-toi</p>
             </div>
 
-            <div class="login-users">
-                <button type="button" onclick="quickLogin('melissa-2024')" class="user-card">
-                    <div class="user-avatar">🌸</div>
-                    <div class="user-name">Mélissa</div>
+            <!-- Formulaire de connexion/inscription -->
+            <form id="auth-form" class="auth-form">
+                <div class="form-toggle">
+                    <button type="button" class="toggle-btn active" id="btn-login" onclick="switchAuthMode('login')">
+                        Connexion
+                    </button>
+                    <button type="button" class="toggle-btn" id="btn-signup" onclick="switchAuthMode('signup')">
+                        Inscription
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-username">
+                        <i class="fas fa-user"></i> Nom d'utilisateur
+                    </label>
+                    <input type="text" id="auth-username" placeholder="Ex: melissa" required>
+                </div>
+
+                <div class="form-group" id="name-group" style="display: none;">
+                    <label for="auth-name">
+                        <i class="fas fa-id-card"></i> Prénom
+                    </label>
+                    <input type="text" id="auth-name" placeholder="Ex: Mélissa">
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password">
+                        <i class="fas fa-lock"></i> Mot de passe
+                    </label>
+                    <input type="password" id="auth-password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group" id="confirm-password-group" style="display: none;">
+                    <label for="auth-confirm-password">
+                        <i class="fas fa-lock"></i> Confirmer le mot de passe
+                    </label>
+                    <input type="password" id="auth-confirm-password" placeholder="••••••••">
+                </div>
+
+                <div id="auth-error" class="auth-error" style="display: none;"></div>
+
+                <button type="submit" class="btn-auth" id="btn-auth-submit">
+                    <i class="fas fa-sign-in-alt"></i> Se connecter
                 </button>
-                <button type="button" onclick="quickLogin('romain-2024')" class="user-card">
-                    <div class="user-avatar">🌌</div>
-                    <div class="user-name">Romain</div>
-                </button>
-            </div>
+            </form>
         </div>
     </div>
 
@@ -48,7 +83,7 @@
                 <i class="fas fa-brain"></i>
                 <span>Vidéographie</span>
             </div>
-            <button class="app-user" onclick="showLogoutMenu()">
+            <button class="app-user" onclick="showLogoutMenu()" id="user-menu-btn">
                 <span id="header-user-name"></span>
                 <i class="fas fa-chevron-down"></i>
             </button>
