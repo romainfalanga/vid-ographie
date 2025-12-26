@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vidéographie - Pour Mélissa</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/showcase-pages.css">
+    <link rel="stylesheet" href="css/login-page.css">
+    <link rel="stylesheet" href="css/bottom-nav.css">
+    <link rel="stylesheet" href="css/pages-design.css">
+    <link rel="stylesheet" href="css/cards-simple.css">
+    <link rel="stylesheet" href="css/keywords.css">
+    <link rel="stylesheet" href="css/quick-access-buttons.css">
+    <link rel="stylesheet" href="css/search-keywords.css">
+</head>
+<body>
+    <!-- Page Login -->
+    <div id="page-login" class="page page-login" style="display: flex;">
+        <div class="login-container">
+            <div class="login-header">
+                <i class="fas fa-brain login-brain-icon"></i>
+                <h1>Vidéographie</h1>
+                <p style="color: var(--text-secondary); margin-top: var(--space-sm);">Qui es-tu ?</p>
+            </div>
+
+            <div class="login-users">
+                <button type="button" onclick="quickLogin('melissa-2024')" class="user-card">
+                    <div class="user-avatar">🌸</div>
+                    <div class="user-name">Mélissa</div>
+                </button>
+                <button type="button" onclick="quickLogin('romain-2024')" class="user-card">
+                    <div class="user-avatar">🌌</div>
+                    <div class="user-name">Romain</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPALE -->
+    <div id="app-main" class="app-main" style="display: none;">
+        
+        <!-- HEADER FIXE -->
+        <header class="app-header">
+            <div class="app-logo">
+                <i class="fas fa-brain"></i>
+                <span>Vidéographie</span>
+            </div>
+            <button class="app-user" onclick="showLogoutMenu()">
+                <span id="header-user-name"></span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            
+            <!-- Menu Déconnexion -->
+            <div class="logout-menu" id="logout-menu">
+                <button onclick="logout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Se déconnecter
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <main class="app-content">
+            
+            <!-- PAGE: FIL D'ACTUALITÉ -->
+            <!-- PAGE: MES RÉFLEXIONS -->
+            <div id="page-all-my-reflexions" class="app-page active">
+                
+                <!-- Barre de recherche multi-mots-clés -->
+                <div class="search-keywords-container">
+                    <div class="search-keywords-input-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input 
+                            type="text" 
+                            id="search-keywords-input" 
+                            placeholder="Recherche par mots-clés (appuie sur Entrée pour ajouter)"
+                            class="search-keywords-input"
+                        >
+                    </div>
+                    <div id="search-keywords-list" class="search-keywords-list">
+                        <!-- Les mots-clés recherchés apparaîtront ici -->
+                    </div>
+                </div>
+                
+                <div class="videos-grid" id="all-reflexions-grid">
+                    <!-- Cards dynamiques -->
+                </div>
+                
+                <div class="empty-state-feed hidden" id="empty-all-reflexions">
+                    <i class="fas fa-book-open"></i>
+                    <p>Aucune réflexion créée</p>
+                    <button onclick="navigateTo('page-create')" class="btn-primary">Créer ma première réflexion</button>
+                </div>
+            </div>
+
+            <!-- PAGE: CRÉER -->
+            <div id="page-create" class="app-page">
+                
+                <!-- Section Liens Externes -->
+                <section class="section-card">
+                    <h2><i class="fas fa-external-link-alt"></i> Tes outils d'extériorisation</h2>
+                    <div class="external-links">
+                        <a href="https://drive.google.com/drive/my-drive" target="_blank" class="external-link drive">
+                            <i class="fab fa-google-drive"></i>
+                            <div>
+                                <strong>Google Drive</strong>
+                                <span>Upload et stocke tes vidéos/présentations</span>
+                            </div>
+                        </a>
+                        <a href="https://gemini.google.com/" target="_blank" class="external-link gemini">
+                            <i class="fas fa-brain"></i>
+                            <div>
+                                <strong>Gemini</strong>
+                                <span>Transcris et analyse tes réflexions</span>
+                            </div>
+                        </a>
+                        <a href="https://notebooklm.google.com" target="_blank" class="external-link notebook">
+                            <i class="fas fa-book"></i>
+                            <div>
+                                <strong>Notebook LM</strong>
+                                <span>Transforme tes réflexions en débat et présentation</span>
+                            </div>
+                        </a>
+                        <a href="https://suno.ai" target="_blank" class="external-link suno">
+                            <i class="fas fa-music"></i>
+                            <div>
+                                <strong>Suno</strong>
+                                <span>Imprègne-toi de tes réflexions grâce aux musiques générées</span>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Section Archiver -->
+                <section class="section-card">
+                    <h2><i class="fas fa-archive"></i> Archive ta réflexion</h2>
+                    <p class="section-description">Choisis la forme d'expression de ta pensée</p>
+                    
+                    <div class="type-selector-grid">
+                        <button class="type-card-mini" data-type="video">
+                            <i class="fas fa-video"></i>
+                            <span>Vidéo</span>
+                        </button>
+                        <button class="type-card-mini" data-type="presentation">
+                            <i class="fas fa-file-powerpoint"></i>
+                            <span>Présentation</span>
+                        </button>
+                        <button class="type-card-mini" data-type="debat">
+                            <i class="fas fa-comments"></i>
+                            <span>Débat</span>
+                        </button>
+                        <button class="type-card-mini" data-type="musique">
+                            <i class="fas fa-music"></i>
+                            <span>Musique</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- PAGE: FORMULAIRE D'AJOUT -->
+            <div id="page-form" class="app-page">
+                <div class="page-header-inline">
+                    <button class="btn-back" onclick="navigateTo('page-create')">
+                        <i class="fas fa-arrow-left"></i> Retour
+                    </button>
+                    <h1 id="form-title">Archiver ta réflexion</h1>
+                </div>
+                
+                <form id="add-video-form" class="form-card">
+                    <!-- Bouton d'accès rapide Google Drive -->
+                    <a href="https://drive.google.com/drive/my-drive" target="_blank" class="quick-access-btn drive-btn" style="margin-bottom: 15px;">
+                        <i class="fab fa-google-drive"></i> Ouvrir Google Drive
+                        <small style="display: block; margin-top: 5px; font-size: 0.75rem; opacity: 0.8;">Récupère le lien de ta vidéo sur Drive</small>
+                    </a>
+
+                    <div class="form-group">
+                        <label for="video-url">
+                            <i class="fab fa-google-drive"></i> Lien Google Drive
+                        </label>
+                        <input type="url" id="video-url" placeholder="https://drive.google.com/file/d/..." required>
+                        <small>L'URL de ta réflexion sur Google Drive (Partage en "Accessible avec le lien")</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="video-title">
+                            <i class="fas fa-heading"></i> Titre de la réflexion
+                        </label>
+                        <input type="text" id="video-title" placeholder="Ex: Réflexion sur l'intelligence artificielle" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="video-description">
+                            <i class="fas fa-align-left"></i> Description
+                        </label>
+                        <textarea id="video-description" rows="4" placeholder="Décris ta réflexion en quelques mots..." required></textarea>
+                        <small>Explique brièvement le contenu de ta réflexion</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="keyword-main">
+                            <i class="fas fa-tag"></i> Mot-clé principal
+                        </label>
+                        <input type="text" id="keyword-main" list="keywords-suggestions" placeholder="Ex: Réflexion" required>
+                        <datalist id="keywords-suggestions">
+                            <option value="Réflexion">
+                            <option value="Projet">
+                            <option value="Idée">
+                        </datalist>
+                        <small>Le thème principal de ta réflexion (Réflexion, Projet ou Idée)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="keywords-secondary-input">
+                            <i class="fas fa-tags"></i> Mots-clés secondaires
+                        </label>
+                        <div class="keywords-container">
+                            <div id="keywords-list" class="keywords-list"></div>
+                            <div class="keywords-input-wrapper">
+                                <input type="text" id="keywords-secondary-input" placeholder="Ajoute un mot-clé et appuie sur Entrée">
+                                <button type="button" onclick="addKeyword()" class="btn-add-keyword">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <small>Ajoute des mots-clés pour mieux retrouver ce contenu</small>
+                    </div>
+
+                    <!-- Bouton d'accès rapide Gemini -->
+                    <a href="https://gemini.google.com/" target="_blank" class="quick-access-btn gemini-btn" style="margin-bottom: 15px; margin-top: 10px;">
+                        <i class="fas fa-robot"></i> Ouvrir Gemini
+                        <small style="display: block; margin-top: 5px; font-size: 0.75rem; opacity: 0.8;">Génère la transcription de ta vidéo avec Gemini</small>
+                    </a>
+
+                    <div class="form-group">
+                        <label for="video-transcription">
+                            <i class="fas fa-file-alt"></i> Transcription (optionnel)
+                        </label>
+                        <textarea id="video-transcription" rows="6" placeholder="Colle ici la transcription de ta réflexion (générée par Gemini)"></textarea>
+                        <small>Tu peux ajouter la transcription maintenant ou plus tard</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="video-password">
+                            <i class="fas fa-lock"></i> Mot de passe (optionnel)
+                        </label>
+                        <input type="text" id="video-password" placeholder="Protège ce contenu avec un mot de passe">
+                        <small>Si tu ajoutes un mot de passe, seul ceux qui le connaissent pourront voir le contenu complet</small>
+                    </div>
+
+                    <input type="hidden" id="video-type">
+
+                    <div class="form-actions">
+                        <button type="button" onclick="navigateTo('page-create')" class="btn-secondary">Annuler</button>
+                        <button type="submit" class="btn-primary" id="btn-save-video">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+
+
+        </main>
+
+        <!-- BOTTOM NAVIGATION BAR (Mobile Style) -->
+        <nav class="bottom-nav">
+            <button class="bottom-nav-item active" data-page="page-all-my-reflexions" onclick="navigateTo('page-all-my-reflexions')">
+                <i class="fas fa-book"></i>
+                <span>Mes Réflexions</span>
+            </button>
+            
+            <button class="bottom-nav-item" data-page="page-create" onclick="navigateTo('page-create')">
+                <i class="fas fa-plus-circle"></i>
+                <span>Créer</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Modal de détails vidéo -->
+    <div id="video-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeVideoModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="video-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Modal de transcription -->
+    <div id="transcription-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeTranscriptionModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> Transcription</h2>
+                <p id="transcription-modal-title" style="color: var(--text-secondary); font-size: 0.9rem;"></p>
+            </div>
+            <form id="transcription-form">
+                <div class="form-group">
+                    <label for="transcription-text">
+                        <i class="fas fa-microphone-alt"></i> Transcription complète
+                    </label>
+                    <textarea id="transcription-text" rows="12" placeholder="Colle ici la transcription de ta réflexion (générée par Gemini)" required></textarea>
+                    <small>Utilise Gemini pour transcrire ta vidéo/audio depuis Google Drive</small>
+                </div>
+                <div class="form-actions">
+                    <button type="button" onclick="closeTranscriptionModal()" class="btn-secondary">Annuler</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Enregistrer la transcription
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/init-data.js"></script>
+    <script src="js/db-cleanup.js"></script>
+    <script src="js/fix-passwords.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
