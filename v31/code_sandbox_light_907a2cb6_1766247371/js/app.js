@@ -19,6 +19,238 @@ let currentFilters = {
 // LOGIN SYSTEM
 // ========================================
 
+let authMode = 'login'; // 'login' ou 'signup'
+
+// Basculer entre connexion et inscription
+function switchAuthMode(mode) {
+    authMode = mode;
+    const btnLogin = document.getElementById('btn-login');
+    const btnSignup = document.getElementById('btn-signup');
+    const nameGroup = document.getElementById('name-group');
+    const confirmPasswordGroup = document.getElementById('confirm-password-group');
+    const btnSubmit = document.getElementById('btn-auth-submit');
+    const authError = document.getElementById('auth-error');
+    
+    // Masquer les erreurs
+    authError.style.display = 'none';
+    
+    if (mode === 'login') {
+        btnLogin.classList.add('active');
+        btnSignup.classList.remove('active');
+        nameGroup.style.display = 'none';
+        confirmPasswordGroup.style.display = 'none';
+        btnSubmit.innerHTML = '<i class="fas fa-sign-in-alt"></i> Se connecter';
+        document.getElementById('auth-name').removeAttribute('required');
+        document.getElementById('auth-confirm-password').removeAttribute('required');
+    } else {
+        btnLogin.classList.remove('active');
+        btnSignup.classList.add('active');
+        nameGroup.style.display = 'block';
+        confirmPasswordGroup.style.display = 'block';
+        btnSubmit.innerHTML = '<i class="fas fa-user-plus"></i> S\'inscrire';
+        document.getElementById('auth-name').setAttribute('required', 'required');
+        document.getElementById('auth-confirm-password').setAttribute('required', 'required');
+    }
+}
+
+// Gérer la soumission du formulaire
+async function handleAuth(event) {
+    event.preventDefault();
+    
+    if (authMode === 'login') {
+        await handleLogin();
+    } else {
+        await handleSignup();
+    }
+}
+
+// Fonction de connexion
+async function handleLogin() {
+    const username = document.getElementById('auth-username').value.trim().toLowerCase();
+    const password = document.getElementById('auth-password').value;
+    const errorElement = document.getElementById('auth-error');
+    
+    errorElement.style.display = 'none';
+    
+    if (!username || !password) {
+        errorElement.textContent = 'Veuillez remplir tous les champs';
+        errorElement.style.display = 'block';
+        return;
+    }
+    
+    try {
+        // Charger tous les users si pas encore fait
+        if (allUsers.length === 0) {
+            try {
+                const response = await fetch('tables/users?limit=100');
+                const data = await response.json();
+                allUsers = data.data || [];
+                console.log('Users chargés depuis DB:', allUsers);
+            } catch (error) {
+                console.warn('Impossible de charger les users depuis DB', error);
+                allUsers = [];
+            }
+        }
+        
+        // Trouver l'utilisateur par username (qui est l'ID)
+        const user = allUsers.find(u => u.id === username);
+        
+        if (!user) {
+            errorElement.textContent = 'Nom d\'utilisateur incorrect';
+            errorElement.style.display = 'block';
+            return;
+        }
+        
+        // Vérifier le mot de passe
+        if (user.password !== password) {
+            errorElement.textContent = 'Mot de passe incorrect';
+            errorElement.style.display = 'block';
+            return;
+        }
+        
+        // Connexion réussie
+        currentUser = user;
+        localStorage.setItem('videographie_current_user', JSON.stringify(currentUser));
+        localStorage.setItem('videographie_session_active', 'true');
+        
+        console.log('Connexion réussie pour:', currentUser);
+        
+        // Masquer la page de login
+        document.getElementById('page-login').style.display = 'none';
+        
+        // Afficher l'app
+        document.getElementById('app-main').style.display = 'block';
+        
+        // Charger les données et afficher Mes Réflexions
+        await loadData();
+        updateInterfaceForUser();
+        navigateTo('page-all-my-reflexions');
+        updateStats();
+        
+    } catch (error) {
+        console.error('Erreur lors de la connexion:', error);
+        errorElement.textContent = 'Erreur de connexion';
+        errorElement.style.display = 'block';
+    }
+}
+
+// Fonction d'inscription
+async function handleSignup() {
+    const username = document.getElementById('auth-username').value.trim().toLowerCase();
+    const name = document.getElementById('auth-name').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const confirmPassword = document.getElementById('auth-confirm-password').value;
+    const errorElement = document.getElementById('auth-error');
+    
+    errorElement.style.display = 'none';
+    
+    // Validations
+    if (!username || !name || !password || !confirmPassword) {
+        errorElement.textContent = 'Veuillez remplir tous les champs';
+        errorElement.style.display = 'block';
+        return;
+    }
+    
+    if (username.length < 3) {
+        errorElement.textContent = 'Le nom d\'utilisateur doit contenir au moins 3 caractères';
+        errorElement.style.display = 'block';
+        return;
+    }
+    
+    if (password.length < 6) {
+        errorElement.textContent = 'Le mot de passe doit contenir au moins 6 caractères';
+        errorElement.style.display = 'block';
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        errorElement.textContent = 'Les mots de passe ne correspondent pas';
+        errorElement.style.display = 'block';
+        return;
+    }
+    
+    try {
+        // Charger tous les users pour vérifier si le username existe déjà
+        if (allUsers.length === 0) {
+            try {
+                const response = await fetch('tables/users?limit=100');
+                const data = await response.json();
+                allUsers = data.data || [];
+            } catch (error) {
+                console.warn('Impossible de charger les users depuis DB', error);
+                allUsers = [];
+            }
+        }
+        
+        // Vérifier si l'utilisateur existe déjà
+        if (allUsers.find(u => u.id === username)) {
+            errorElement.textContent = 'Ce nom d\'utilisateur est déjà pris';
+            errorElement.style.display = 'block';
+            return;
+        }
+        
+        // Créer le nouvel utilisateur
+        const newUser = {
+            id: username,
+            name: name,
+            avatar_icon: getRandomEmoji(),
+            password: password
+        };
+        
+        // Enregistrer en base de données
+        try {
+            const response = await fetch('tables/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newUser)
+            });
+            
+            if (!response.ok) {
+                throw new Error('Erreur lors de la création du compte');
+            }
+            
+            console.log('Nouvel utilisateur créé:', newUser);
+            allUsers.push(newUser);
+            
+        } catch (error) {
+            console.error('Erreur DB:', error);
+            errorElement.textContent = 'Erreur lors de la création du compte';
+            errorElement.style.display = 'block';
+            return;
+        }
+        
+        // Connexion automatique après inscription
+        currentUser = newUser;
+        localStorage.setItem('videographie_current_user', JSON.stringify(currentUser));
+        localStorage.setItem('videographie_session_active', 'true');
+        
+        console.log('Inscription et connexion réussies pour:', currentUser);
+        
+        // Masquer la page de login
+        document.getElementById('page-login').style.display = 'none';
+        
+        // Afficher l'app
+        document.getElementById('app-main').style.display = 'block';
+        
+        // Charger les données et afficher Mes Réflexions
+        await loadData();
+        updateInterfaceForUser();
+        navigateTo('page-all-my-reflexions');
+        updateStats();
+        
+    } catch (error) {
+        console.error('Erreur lors de l\'inscription:', error);
+        errorElement.textContent = 'Erreur lors de l\'inscription';
+        errorElement.style.display = 'block';
+    }
+}
+
+// Fonction pour obtenir un emoji aléatoire pour l'avatar
+function getRandomEmoji() {
+    const emojis = ['🌸', '🌌', '🎨', '🚀', '🌟', '🎭', '🎪', '🎯', '🎲', '🎸', '🎺', '🎻', '🎮', '🎧', '📚', '💎', '🌈', '🦋', '🦄', '🐉'];
+    return emojis[Math.floor(Math.random() * emojis.length)];
+}
+
 async function quickLogin(userId) {
     console.log('🚀 Connexion rapide pour:', userId);
     
@@ -185,6 +417,7 @@ async function handleLogin(event) {
     }
 }
 
+
 function getUserDefaultPassword(userId) {
     // Mots de passe par défaut pour les users existants
     const defaults = {
@@ -242,9 +475,18 @@ function logout() {
     const loginPage = document.getElementById('page-login');
     loginPage.style.display = 'flex';
     
-    // Réinitialiser le formulaire
-    document.getElementById('login-form').reset();
-    document.getElementById('login-error').style.display = 'none';
+    // Réinitialiser le formulaire d'authentification
+    const authForm = document.getElementById('auth-form');
+    if (authForm) {
+        authForm.reset();
+    }
+    const authError = document.getElementById('auth-error');
+    if (authError) {
+        authError.style.display = 'none';
+    }
+    
+    // Remettre le mode connexion par défaut
+    switchAuthMode('login');
     
     // Fermer le menu de logout si ouvert
     const logoutMenu = document.getElementById('logout-menu');
@@ -507,11 +749,11 @@ function showPage(pageId) {
 function setupEventListeners() {
     console.log('🔧 === SETUP EVENT LISTENERS ===');
     
-    // Login form
-    const loginForm = document.getElementById('login-form');
-    console.log('Login form trouvé:', !!loginForm);
-    if (loginForm) {
-        loginForm.addEventListener('submit', handleLogin);
+    // Auth form (connexion/inscription)
+    const authForm = document.getElementById('auth-form');
+    console.log('Auth form trouvé:', !!authForm);
+    if (authForm) {
+        authForm.addEventListener('submit', handleAuth);
     }
 
     // Transcription form
